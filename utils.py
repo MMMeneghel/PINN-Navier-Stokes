@@ -64,7 +64,8 @@ def plot_loss(losses, title='Training Total Loss'):
   plt.ylabel('Loss')
   plt.title(title)
   plt.grid(True)
-  dirpath = "C:\\Users\\itopo\\Documents\\Marina\\NeuralNetwork-Project\\PINN\\PINN-NS\\Plots\\Losses"
+  #dirpath = "C:\\Users\\itopo\\Documents\\Marina\\NeuralNetwork-Project\\PINN\\PINN-NS\\Plots\\Losses"
+  dirpath = os.path.join(os.path.dirname(__file__), "Plots", "Losses")
   os.makedirs(dirpath, exist_ok=True)
   fname = os.path.join(dirpath, f"loss.png")
   #plt.savefig(fname, bbox_inches='tight')
@@ -97,7 +98,8 @@ def plot_solution(pts:np.ndarray, U:np.ndarray, title='Navier Stokes Solution'):
   ax.set_ylabel('y')
   ax.set_zlabel('u(x,y)')
   ax.set_title(title)
-  dirpath = "C:\\Users\\itopo\\Documents\\Marina\\NeuralNetwork-Project\\PINN\\PINN-NS\\Plots\\Solutions"
+  #dirpath = "C:\\Users\\itopo\\Documents\\Marina\\NeuralNetwork-Project\\PINN\\PINN-NS\\Plots\\Solutions"
+  dirpath = os.path.join(os.path.dirname(__file__), "Plots", "Solutions")
   os.makedirs(dirpath, exist_ok=True)
   fname = os.path.join(dirpath, f"solution_plot.png")
   #plt.savefig(fname, bbox_inches='tight')
@@ -132,7 +134,8 @@ def plot_predictions(pts:np.ndarray, U_pred:np.ndarray, title='PINN Predictions'
   ax.set_ylabel('y')
   ax.set_zlabel('u pred')
   plt.legend()
-  dirpath = "C:\\Users\\itopo\\Documents\\Marina\\NeuralNetwork-Project\\PINN\\PINN-NS\\Plots\\Predictions"
+  #dirpath = "C:\\Users\\itopo\\Documents\\Marina\\NeuralNetwork-Project\\PINN\\PINN-NS\\Plots\\Predictions"
+  dirpath = os.path.join(os.path.dirname(__file__), "Plots", "Predictions")
   os.makedirs(dirpath, exist_ok=True)
   fname = os.path.join(dirpath, f"prediction.png")
   #plt.savefig(fname, bbox_inches='tight')
@@ -160,37 +163,68 @@ def density_plot(pts, U, pts_train, title='Solution Density Plot'):
   VI = griddata(pts, v, (XI, YI), method='cubic')
   PI = griddata(pts, p, (XI, YI), method='cubic')
 
-  fig = plt.figure(figsize=(9, 9)) # Creates a new empty figure (the canvas)
-  ax = fig.add_subplot(111) # Adds a single subplot (an Axes object) to the figure, 1 row, 1 column, 1 subplot
+  # fig = plt.figure(figsize=(9, 9)) # Creates a new empty figure (the canvas)
+  # ax = fig.add_subplot(113) # Adds a single subplot (an Axes object) to the figure, 1 row, 1 column, 1 subplot
 
+  fig, ax = plt.subplots(1, 3, figsize=(7, 7)) # figsize ajusta o tamanho total da figura
   # Displays a 2D array as a colored image
-  h = ax.imshow(PI.T, interpolation='nearest', cmap='rainbow', 
+  hp = ax[0].imshow(UI.T, interpolation='nearest', cmap='rainbow', 
               extent=[x.min(), x.max(), y.min(), y.max()],
               origin='lower', aspect='auto')
 
+  hv = ax[1].imshow(VI.T, interpolation='nearest', cmap='rainbow', 
+              extent=[x.min(), x.max(), y.min(), y.max()],
+              origin='lower', aspect='auto')
+  
+  hp = ax[2].imshow(PI.T, interpolation='nearest', cmap='rainbow', 
+              extent=[x.min(), x.max(), y.min(), y.max()],
+              origin='lower', aspect='auto')
+
+
   # Colorbar axes configs
-  divider = make_axes_locatable(ax) # “attach” new axes next to an existing one (used for colorbars).
-  cax = divider.append_axes("right", size="5%", pad=0.10) # Creates a new vertical axis to the right side, with spacing pad
-  cbar = fig.colorbar(h, cax=cax) # Creates a colorbar showing the mapping between colors and values.
-  cbar.ax.tick_params(labelsize=15)
+  # divider = make_axes_locatable(ax) # “attach” new axes next to an existing one (used for colorbars).
+  # cax = divider.append_axes("right", size="5%", pad=0.10) # Creates a new vertical axis to the right side, with spacing pad
+  # cbar = fig.colorbar(hp, cax=cax) # Creates a colorbar showing the mapping between colors and values.
+  # cbar.ax.tick_params(labelsize=15)
   # Plot training data points
   if pts_train is not None:
-    ax.plot(pts_train[:,0], pts_train[:,1], 'kx', label = f'Data ({len(pts_train)} points)',
+    ax[0].plot(pts_train[:,0], pts_train[:,1], 'kx', label = f'Data ({len(pts_train)} points)',
+            markersize = 4, clip_on = False, alpha=.5)
+    ax[1].plot(pts_train[:,0], pts_train[:,1], 'kx', label = f'Data ({len(pts_train)} points)',
+            markersize = 4, clip_on = False, alpha=.5)
+    ax[2].plot(pts_train[:,0], pts_train[:,1], 'kx', label = f'Data ({len(pts_train)} points)',
             markersize = 4, clip_on = False, alpha=.5)
 
   #Plot vertical white lines at selected times
+  for i, (data, title) in enumerate([(UI, 'u'), (VI, 'v'), (PI, 'p')]):
+    divider = make_axes_locatable(ax[i])
+    cax = divider.append_axes("right", size="5%", pad=0.10)
+    fig.colorbar(ax[i].images[0], cax=cax)
   # line = np.linspace(x.min(), x.max(), 2)[:,None]
   # ax.plot(t[25]*np.ones((2,1)), line, 'w-', linewidth = 1)
   # ax.plot(t[50]*np.ones((2,1)), line, 'w-', linewidth = 1)
   # ax.plot(t[75]*np.ones((2,1)), line, 'w-', linewidth = 1)
 
-  ax.set_xlabel('$x$', size=20)
-  ax.set_ylabel('$y$', size=20)
-  ax.legend(loc='upper center', bbox_to_anchor=(0.9, -0.05), ncol=5, frameon=False, prop={'size': 15})
-  ax.set_title('$u(x,y)$', fontsize = 20)
-  ax.tick_params(labelsize=15)
+  ax[0].set_xlabel('$x$', size=20)
+  ax[0].set_ylabel('$y$', size=20)
+  ax[0].legend(loc='upper center', bbox_to_anchor=(0.9, -0.05), ncol=5, frameon=False, prop={'size': 15})
+  ax[0].set_title('$u(x,y)$', fontsize = 20)
+  ax[0].tick_params(labelsize=15)
 
-  dirpath = "C:\\Users\\itopo\\Documents\\Marina\\NeuralNetwork-Project\\PINN\\PINN-NS\\Plots\\Solutions"
+  ax[1].set_xlabel('$x$', size=20)
+  ax[1].set_ylabel('$y$', size=20)
+  ax[1].legend(loc='upper center', bbox_to_anchor=(0.9, -0.05), ncol=5, frameon=False, prop={'size': 15})
+  ax[1].set_title('$v(x,y)$', fontsize = 20)
+  ax[1].tick_params(labelsize=15)
+
+  ax[2].set_xlabel('$x$', size=20)
+  ax[2].set_ylabel('$y$', size=20)
+  ax[2].legend(loc='upper center', bbox_to_anchor=(0.9, -0.05), ncol=5, frameon=False, prop={'size': 15})
+  ax[2].set_title('$p(x,y)$', fontsize = 20)
+  ax[2].tick_params(labelsize=15)
+  plt.suptitle(title, fontsize=24)
+  #dirpath = "C:\\Users\\itopo\\Documents\\Marina\\NeuralNetwork-Project\\PINN\\PINN-NS\\Plots\\Solutions"
+  dirpath = os.path.join(os.path.dirname(__file__), "Plots", "Solutions")
   os.makedirs(dirpath, exist_ok=True)
   fname = os.path.join(dirpath, f"solution_density.png")
   #plt.savefig(fname, bbox_inches='tight')

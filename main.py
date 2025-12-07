@@ -4,7 +4,8 @@ import os
 
 
 ############################################# Impoting Data #######################################################
-input_path = "C:\\Users\\itopo\\Documents\\Marina\\NeuralNetwork-Project\\PINN\\PINN-NS\\InputData"
+#input_path = "C:\\Users\\itopo\\Documents\\Marina\\NeuralNetwork-Project\\PINN\\PINN-NS\\InputData"
+input_path = os.path.join(os.path.dirname(__file__), "InputData")
 input_file = "test.json"
 input_data = os.path.join(input_path, input_file)
 
@@ -107,12 +108,12 @@ sample = np.random.choice(X_star.shape[0], nSamples, replace=False) # generating
 X_train = X_star[sample,:]
 U_train = U_star[sample,:] #+ np.random.uniform(-noise,noise,nSamples) # Adding some noise
 # u_train = u_train + noise*np.std(u_train)*np.random.randn(u_train.shape[0], u_train.shape[1])
-#density_plot(X_star, [u, v, p], X_train) # Plotting the training data points #! Transform to plot each solution
+density_plot(X_star, U_star, X_train) # Plotting the training data points #! Transform to plot each solution
 
 # Neural Network Architecture
-nLayers = 4
-nNeurons = 20
-nEpochs = 100
+nLayers = 1
+nNeurons = 100
+nEpochs = 2000
 nCollocations = 20000
 learning_rate = 0.001
 NN_infos = [2, nNeurons, 3, nLayers, nEpochs, learning_rate] # input_size, hidden_size, output_size, depth, epochs, learning_rate
@@ -142,7 +143,7 @@ p_pred = U_pred[:,2]
 u_pred = griddata(X_star, u_pred.flatten(), (X, Y), method='cubic')
 v_pred = griddata(X_star, v_pred.flatten(), (X, Y), method='cubic')
 p_pred = griddata(X_star, p_pred.flatten(), (X, Y), method='cubic')
-error_u = np.linalg.norm(u.flatten()-u_pred.flatten(),2)/np.linalg.norm(u.flatten(),2)
+error_u = np.linalg.norm(u.flatten()-u_pred.flatten(),2)/np.linalg.norm(u.flatten(),2) #!  change to each solution
 print(f"Relative L2 error (u): {error_u:.3e}")
 
 # Estimate rho and mu
